@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ứng dụng hỗ trợ viết đoạn văn cho học sinh</title>
+<style>
+  :root{
+    --bg:#f7fafc;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --card:#ffffff;
+    --brand:#2563eb;   /* blue */
+    --brand2:#22c55e;  /* green */
+    --accent:#f59e0b;  /* amber */
+    --ring:#c7d2fe;
+    --shadow:0 12px 32px rgba(15,23,42,.10);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif}
+  .wrap{max-width:1120px;margin:auto;padding:20px}
+  /* HERO */
+  .hero{
+    position:relative; overflow:hidden; border-radius:24px; padding:28px 24px;
+    background:
+      radial-gradient(900px 260px at -10% -40%, #c7d2fe 0, rgba(199,210,254,0) 60%),
+      radial-gradient(900px 260px at 110% 140%, #93c5fd 0, rgba(147,197,253,0) 60%),
+      linear-gradient(135deg,#eef2ff 0,#e0f2fe 100%);
+    box-shadow:var(--shadow);
+  }
+  .hero h1{margin:0 0 6px;font-size:30px;letter-spacing:.3px}
+  .hero p{margin:0;color:#334155}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:12px;
+    border:1px solid #c7d2fe;background:#eef2ff;color:#1e3a8a;border-radius:999px;padding:6px 10px}
+  .badge svg{width:16px;height:16px}
+  /* GRID */
+  .grid{display:grid;gap:14px}
+  @media(min-width:960px){.grid{grid-template-columns:1.1fr .9fr}}
+  .card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 18px 16px;
+    transition:transform .15s ease;
+  }
+  .card:hover{transform:translateY(-2px)}
+  h3{margin:0 0 12px;font-size:18px}
+  label{font-weight:650;font-size:14px;display:block;margin:10px 0 6px}
+  input[type="text"], textarea, select, input[type="number"]{
+    width:100%;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;font-size:15px;background:#fff;outline:none;
+  }
+  textarea{min-height:56px;resize:vertical}
+  input:focus, textarea:focus, select:focus{box-shadow:0 0 0 3px var(--ring); border-color:#93c5fd}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .note{color:var(--muted);font-size:13px;margin-top:6px}
+  /* TABS */
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+  .tab{border:1px solid #dbeafe;background:#eff6ff;border-radius:999px;padding:8px 12px;cursor:pointer;
+       font-weight:700;color:#1e3a8a;transition:all .15s}
+  .tab:hover{filter:brightness(.96)}
+  .tab.active{background:#dbeafe;border-color:#bfdbfe;box-shadow:0 0 0 2px #dbeafe}
+  .section{display:none;margin-top:8px}
+  .section.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:.5;transform:translateY(2px)}to{opacity:1;transform:none}}
+  /* QA BOX */
+  .qbox{border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-bottom:10px;background:#fcfcff}
+  .qbox .row2{display:grid;grid-template-columns:260px 1fr;gap:10px}
+  @media(max-width:800px){.qbox .row2{grid-template-columns:1fr}}
+  /* TOOLBAR */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .btn{border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.18s}
+  .btn svg{width:18px;height:18px}
+  .btn.primary{background:var(--brand);color:#fff}.btn.primary:hover{filter:brightness(.95)}
+  .btn.success{background:var(--brand2);color:#06210f}
+  .btn.neutral{background:#e5e7eb}.btn.neutral:hover{filter:brightness(.97)}
+  .btn.warn{background:var(--accent);color:#3b2a00}
+  .btn.ghost{background:transparent;border:1px dashed #d1d5db}
+  /* KPI */
+  .meter{margin-top:10px;border:1px solid #e5e7eb;border-radius:14px;padding:12px;background:#fff}
+  .kpi{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{display:inline-grid;grid-auto-flow:column;gap:6px;align-items:center;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;
+        padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+  .pill.low{background:#fff7ed;border-color:#fed7aa;color:#7c2d12}
+  .pill.high{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+  .bars{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .progress{height:10px;background:#eef2ff;border-radius:999px;overflow:hidden}
+  .progress>span{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#22c55e);width:0%}
+  /* RESULT */
+  #result{min-height:130px}
+  .footer{margin:20px 0 10px;text-align:center;color:var(--muted);font-size:12px}
+  .small{font-size:12px;color:var(--muted)}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#0f172a;color:#e2e8f0;padding:5px 7px;border-radius:6px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- HERO -->
+    <div class="hero">
+      <h1>📚 Ứng dụng hỗ trợ viết đoạn văn cho học sinh</h1>
+      <p>Miêu tả • Tự sự • Biểu cảm • Nghị luận — Chạy <b>offline</b>, thao tác trực quan, xuất <b>.TXT</b> & <b>.DOC</b>.</p>
+      <div class="badges">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 6v6l4 2" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Theo dõi số từ/câu
+        </span>
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h10M4 17h7" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round"/></svg>
+          Gợi ý từng ý
+        </span>
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l3 6 6 .9-4.5 4.4L18 21l-6-3.2L6 21l1.5-6.7L3 9.9 9 9l3-6z" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Dễ trình bày
+        </span>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="grid">
+      <!-- THÔNG TIN CHUNG + CÔNG CỤ -->
+      <div class="card">
+        <h3>1) Thông tin & Công cụ</h3>
+        <div class="row">
+          <div>
+            <label for="studentName">Họ và tên</label>
+            <input id="studentName" type="text" placeholder="Nhập họ tên của bạn" />
+          </div>
+          <div>
+            <label for="studentClass">Lớp</label>
+            <input id="studentClass" type="text" placeholder="VD: 6A1, 7A3, 8A1..." />
+          </div>
+        </div>
+        <label for="topic">Đề bài</label>
+        <textarea id="topic" placeholder='VD: "Viết đoạn văn nghị luận (8–10 câu) về tinh thần tự học".'></textarea>
+
+        <div class="row" style="margin-top:6px">
+          <div>
+            <label for="targetSent">Mục tiêu số câu</label>
+            <input id="targetSent" type="number" min="3" max="20" step="1" value="10" />
+          </div>
+          <div>
+            <label for="targetWords">Mục tiêu số từ</label>
+            <input id="targetWords" type="number" min="40" max="300" step="5" value="130" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label class="small">Tự thêm dấu chấm nếu thiếu cuối câu</label>
+            <input id="autoDot" type="checkbox" checked /> <span class="small">Bật</span>
+          </div>
+          <div>
+            <label class="small">Bỏ qua ô trống khi ghép</label>
+            <input id="skipEmpty" type="checkbox" checked /> <span class="small">Bật</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn primary" id="joinBtn" title="Ghép các ý thành đoạn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 12h12m0 0-4-4m4 4-4 4M14 7h5a2 2 0 012 2v6a2 2 0 01-2 2h-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Ghép đoạn văn
+          </button>
+          <button class="btn success" id="copyBtn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M8 16h8a2 2 0 002-2V6a2 2 0 00-2-2H8M6 8H5a2 2 0 00-2 2v8a2 2 0 002 2h9a2 2 0 002-2v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Sao chép
+          </button>
+          <button class="btn neutral" id="downloadTxtBtn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Tải .TXT
+          </button>
+          <button class="btn neutral" id="downloadDocBtn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l6 6v12a2 2 0 01-2 2H8a2 2 0 01-2-2V4a2 2 0 012-2h4zm0 0v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Tải .DOC
+          </button>
+          <button class="btn warn" id="printBtn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V4h12v5M6 18h12v-6H6v6zM6 14h12M8 4h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            In
+          </button>
+          <button class="btn ghost" id="clearBtn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M9 6V4h6v2M7 6l1.5 12a2 2 0 002 2h3a2 2 0 002-2L17 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Làm mới
+          </button>
+        </div>
+
+        <div class="meter">
+          <div class="kpi">
+            <span class="pill">Số từ: <b id="wordCount">0</b></span>
+            <span class="pill">Số câu (ước lượng): <b id="sentenceCount">0</b></span>
+            <span class="pill low" id="statusWords">Từ: chưa đạt</span>
+            <span class="pill low" id="statusSent">Câu: chưa đạt</span>
+          </div>
+          <div class="bars">
+            <div>
+              <div class="small">Tiến độ số từ</div>
+              <div class="progress"><span id="barWords"></span></div>
+            </div>
+            <div>
+              <div class="small">Tiến độ số câu</div>
+              <div class="progress"><span id="barSent"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHỌN KIỂU -->
+      <div class="card">
+        <h3>2) Chọn kiểu đoạn & gợi ý</h3>
+        <div class="tabs" id="typeTabs">
+          <button class="tab" data-target="mieuTa">Miêu tả</button>
+          <button class="tab" data-target="tuSu">Tự sự</button>
+          <button class="tab" data-target="bieuCam">Biểu cảm</button>
+          <button class="tab" data-target="nghiLuan">Nghị luận</button>
+        </div>
+        <div class="note">Hãy chọn 1 kiểu, sau đó trả lời từng ý ở bên dưới. Có thể bỏ trống ý không cần.</div>
+      </div>
+    </div>
+
+    <!-- GỢI Ý CHI TIẾT -->
+    <div class="card">
+      <h3>3) Bộ gợi ý theo từng kiểu đoạn</h3>
+      <div class="note">Mỗi ý gồm <b>từ nối</b> (tùy chọn) + <b>câu bạn viết</b>.</div>
+
+      <!-- MIÊU TẢ -->
+      <div class="section" id="mieuTa">
+        <div class="qbox"><label>1. Giới thiệu đối tượng miêu tả</label><div class="row2"><select class="connector"><option value="">--</option><option>Trước hết,</option><option>Ngay từ cái nhìn đầu tiên,</option><option>Nhắc đến,</option><option>Mỗi khi nhắc tới,</option></select><textarea class="input-field" placeholder="VD: Mình muốn tả cây phượng ở sân trường..."></textarea></div></div>
+        <div class="qbox"><label>2. Bối cảnh thời gian – không gian – góc nhìn</label><div class="row2"><select class="connector"><option value="">--</option><option>Tiếp theo,</option><option>Đồng thời,</option><option>Bên cạnh đó,</option></select><textarea class="input-field" placeholder="Vào buổi sớm mùa hè, từ cửa lớp mình nhìn ra..."></textarea></div></div>
+        <div class="qbox"><label>3. Đặc điểm tổng quát nổi bật</label><div class="row2"><select class="connector"><option value="">--</option><option>Đặc biệt,</option><option>Ấn tượng hơn cả,</option></select><textarea class="input-field" placeholder="Tán phượng xòe rộng, thân cây sẫm màu..."></textarea></div></div>
+        <div class="qbox"><label>4. Cảm giác giác quan (màu/âm/mùi/chạm)</label><div class="row2"><select class="connector"><option value="">--</option><option>Hơn nữa,</option><option>Không chỉ vậy,</option></select><textarea class="input-field" placeholder="Mùi hoa phượng thoang thoảng, tiếng ve rộn ràng..."></textarea></div></div>
+        <div class="qbox"><label>5. Chi tiết tiêu điểm gây ấn tượng</label><div class="row2"><select class="connector"><option value="">--</option><option>Một chi tiết khiến mình ấn tượng là,</option><option>Ấn tượng nhất là,</option></select><textarea class="input-field" placeholder="Những cánh phượng rơi đỏ thắm trên sân gạch..."></textarea></div></div>
+        <div class="qbox"><label>6. So sánh/ẩn dụ/nhân hoá</label><div class="row2"><select class="connector"><option value="">--</option><option>Tựa như,</option><option>Có thể ví như,</option></select><textarea class="input-field" placeholder="Tán lá như ô che mát tuổi học trò..."></textarea></div></div>
+        <div class="qbox"><label>7. Biến đổi theo thời điểm</label><div class="row2"><select class="connector"><option value="">--</option><option>Vào buổi sáng,</option><option>Đến trưa,</option><option>Chiều xuống,</option></select><textarea class="input-field" placeholder="Sáng sớm ánh nắng rải qua tán lá..."></textarea></div></div>
+        <div class="qbox"><label>8. Cảm xúc cá nhân gắn kỉ niệm</label><div class="row2"><select class="connector"><option value="">--</option><option>Vì thế,</option><option>Chính vì vậy,</option></select><textarea class="input-field" placeholder="Mình thấy mùa hè đến thật gần gũi, rộn ràng..."></textarea></div></div>
+        <div class="qbox"><label>9. Ý nghĩa/giá trị</label><div class="row2"><select class="connector"><option value="">--</option><option>Có thể nói rằng,</option><option>Nhìn chung,</option></select><textarea class="input-field" placeholder="Cây phượng như biểu tượng của sân trường..."></textarea></div></div>
+        <div class="qbox"><label>10. Kết đoạn</label><div class="row2"><select class="connector"><option value="">--</option><option>Tóm lại,</option><option>Sau cùng,</option></select><textarea class="input-field" placeholder="Mình luôn trân trọng hình ảnh cây phượng..."></textarea></div></div>
+      </div>
+
+      <!-- TỰ SỰ -->
+      <div class="section" id="tuSu">
+        <div class="qbox"><label>1. Mở chuyện – giới thiệu kỉ niệm/sự việc</label><div class="row2"><select class="connector"><option value="">--</option><option>Hồi đó,</option><option>Ngày ấy,</option><option>Một lần,</option></select><textarea class="input-field" placeholder="Một lần mình lạc đường sau giờ học thêm..."></textarea></div></div>
+        <div class="qbox"><label>2. Bối cảnh (khi nào/ở đâu/ai?)</label><div class="row2"><select class="connector"><option value="">--</option><option>Lúc đó,</option><option>Khi ấy,</option></select><textarea class="input-field" placeholder="Trời mưa lớn, đường tối, chỉ còn vài người qua lại..."></textarea></div></div>
+        <div class="qbox"><label>3. Khởi đầu (mở nút)</label><div class="row2"><select class="connector"><option value="">--</option><option>Ban đầu,</option><option>Mở đầu câu chuyện,</option></select><textarea class="input-field" placeholder="Mình gọi điện về nhà nhưng máy hết pin..."></textarea></div></div>
+        <div class="qbox"><label>4. Diễn biến 1</label><div class="row2"><select class="connector"><option value="">--</option><option>Sau đó,</option><option>Tiếp theo,</option><option>Bất ngờ thay,</option></select><textarea class="input-field" placeholder="Một bác bảo vệ đến hỏi thăm và chỉ đường..."></textarea></div></div>
+        <div class="qbox"><label>5. Diễn biến 2 / cao trào</label><div class="row2"><select class="connector"><option value="">--</option><option>Cùng lúc,</option><option>Đồng thời,</option></select><textarea class="input-field" placeholder="Mình bình tĩnh làm theo hướng dẫn..."></textarea></div></div>
+        <div class="qbox"><label>6. Kết quả (tháo nút)</label><div class="row2"><select class="connector"><option value="">--</option><option>Cuối cùng,</option><option>Kết thúc câu chuyện là,</option></select><textarea class="input-field" placeholder="Mình về tới nhà an toàn..."></textarea></div></div>
+        <div class="qbox"><label>7. Cảm xúc đọng lại</label><div class="row2"><select class="connector"><option value="">--</option><option>Nghĩ lại,</option><option>Cho đến bây giờ,</option></select><textarea class="input-field" placeholder="Vẫn thấy ấm áp và biết ơn..."></textarea></div></div>
+        <div class="qbox"><label>8. Bài học rút ra</label><div class="row2"><select class="connector"><option value="">--</option><option>Từ câu chuyện đó,</option><option>Có lẽ vì thế mà,</option></select><textarea class="input-field" placeholder="Luôn sạc pin điện thoại, ghi nhớ số liên lạc khẩn cấp..."></textarea></div></div>
+        <div class="qbox"><label>9. Liên hệ bản thân/hiện tại</label><div class="row2"><select class="connector"><option value="">--</option><option>Từ đó,</option><option>Kể từ ngày ấy,</option></select><textarea class="input-field" placeholder="Mình cẩn thận hơn khi đi đường..."></textarea></div></div>
+        <div class="qbox"><label>10. Kết đoạn</label><div class="row2"><select class="connector"><option value="">--</option><option>Tóm lại,</option><option>Sau cùng,</option></select><textarea class="input-field" placeholder="Đó là kỉ niệm giúp mình trưởng thành..."></textarea></div></div>
+      </div>
+
+      <!-- BIỂU CẢM -->
+      <div class="section" id="bieuCam">
+        <div class="qbox"><label>1. Đối tượng cảm xúc</label><div class="row2"><select class="connector"><option value="">--</option><option>Mỗi khi nhớ lại,</option><option>Nghĩ đến,</option></select><textarea class="input-field" placeholder="Mình nhớ về bà ngoại..."></textarea></div></div>
+        <div class="qbox"><label>2. Sắc thái cảm xúc chủ đạo</label><div class="row2"><select class="connector"><option value="">--</option><option>Có lẽ,</option><option>Điều làm mình xúc động là,</option></select><textarea class="input-field" placeholder="Sự trìu mến xen lẫn tự hào..."></textarea></div></div>
+        <div class="qbox"><label>3. Kỉ niệm/chi tiết (1)</label><div class="row2"><select class="connector"><option value="">--</option><option>Mỗi lần như thế,</option><option>Không chỉ vậy,</option></select><textarea class="input-field" placeholder="Món bánh bà hay làm vào chiều mưa..."></textarea></div></div>
+        <div class="qbox"><label>4. Kỉ niệm/chi tiết (2)</label><div class="row2"><select class="connector"><option value="">--</option><option>Hơn nữa,</option><option>Bên cạnh đó,</option></select><textarea class="input-field" placeholder="Tiếng cười hiền và bàn tay ấm..."></textarea></div></div>
+        <div class="qbox"><label>5. Suy ngẫm/giá trị</label><div class="row2"><select class="connector"><option value="">--</option><option>Chính vì thế,</option><option>Có lẽ vì vậy mà,</option></select><textarea class="input-field" placeholder="Gia đình là điểm tựa yêu thương..."></textarea></div></div>
+        <div class="qbox"><label>6. Mong muốn/nhắn gửi</label><div class="row2"><select class="connector"><option value="">--</option><option>Nếu có thể,</option><option>Mình ước,</option></select><textarea class="input-field" placeholder="Con sẽ cố gắng học tốt..."></textarea></div></div>
+        <div class="qbox"><label>7. Liên hệ hiện tại</label><div class="row2"><select class="connector"><option value="">--</option><option>Từ đó,</option><option>Vì vậy,</option></select><textarea class="input-field" placeholder="Mình trân trọng hơn những khoảnh khắc bên gia đình..."></textarea></div></div>
+        <div class="qbox"><label>8. Kết đoạn</label><div class="row2"><select class="connector"><option value="">--</option><option>Dù thế nào đi nữa,</option><option>Cuối cùng,</option></select><textarea class="input-field" placeholder="Mình luôn giữ gìn kí ức đẹp ấy..."></textarea></div></div>
+      </div>
+
+      <!-- NGHỊ LUẬN -->
+      <div class="section" id="nghiLuan">
+        <div class="qbox"><label>1. Nêu vấn đề</label><div class="row2"><select class="connector"><option value="">--</option><option>Hiện nay,</option><option>Trong cuộc sống,</option></select><textarea class="input-field" placeholder="Tinh thần tự học của học sinh..."></textarea></div></div>
+        <div class="qbox"><label>2. Luận điểm chính</label><div class="row2"><select class="connector"><option value="">--</option><option>Trước hết,</option><option>Điều quan trọng là,</option></select><textarea class="input-field" placeholder="Tự học quyết định phần lớn kết quả học tập..."></textarea></div></div>
+        <div class="qbox"><label>3. Lí lẽ 1</label><div class="row2"><select class="connector"><option value="">--</option><option>Thứ nhất,</option><option>Hơn nữa,</option></select><textarea class="input-field" placeholder="Tự học rèn tính kỉ luật, chủ động..."></textarea></div></div>
+        <div class="qbox"><label>4. Dẫn chứng 1</label><div class="row2"><select class="connector"><option value="">--</option><option>Chẳng hạn,</option><option>Thực tế cho thấy,</option></select><textarea class="input-field" placeholder="Bạn A duy trì đọc 20 trang/ngày..."></textarea></div></div>
+        <div class="qbox"><label>5. Lí lẽ 2</label><div class="row2"><select class="connector"><option value="">--</option><option>Thứ hai,</option><option>Mặt khác,</option></select><textarea class="input-field" placeholder="Tự học giúp mở rộng kiến thức vượt sách giáo khoa..."></textarea></div></div>
+        <div class="qbox"><label>6. Phản biện & khắc phục</label><div class="row2"><select class="connector"><option value="">--</option><option>Tuy nhiên,</option><option>Để khắc phục,</option></select><textarea class="input-field" placeholder="Thiếu kế hoạch dễ nản → đặt mục tiêu nhỏ, theo dõi..."></textarea></div></div>
+        <div class="qbox"><label>7. Mở rộng/liên hệ</label><div class="row2"><select class="connector"><option value="">--</option><option>Qua đó,</option><option>Vì vậy,</option></select><textarea class="input-field" placeholder="Nhà trường nên tổ chức giờ tự học có hướng dẫn..."></textarea></div></div>
+        <div class="qbox"><label>8. Hành động/bài học</label><div class="row2"><select class="connector"><option value="">--</option><option>Mỗi chúng ta cần,</option><option>Thiết thực hơn,</option></select><textarea class="input-field" placeholder="Lập thời khoá biểu tự học 30–45 phút mỗi tối..."></textarea></div></div>
+        <div class="qbox"><label>9. Khẳng định luận điểm</label><div class="row2"><select class="connector"><option value="">--</option><option>Rõ ràng,</option><option>Có thể khẳng định rằng,</option></select><textarea class="input-field" placeholder="Tự học là chìa khoá nâng cao kết quả học tập..."></textarea></div></div>
+        <div class="qbox"><label>10. Kết đoạn</label><div class="row2"><select class="connector"><option value="">--</option><option>Tóm lại,</option><option>Sau cùng,</option></select><textarea class="input-field" placeholder="Mỗi học sinh hãy bắt đầu từ những việc nhỏ hôm nay..."></textarea></div></div>
+      </div>
+    </div>
+
+    <!-- KẾT QUẢ -->
+    <div class="card">
+      <h3>4) Đoạn văn hoàn chỉnh</h3>
+      <div class="note">Bấm <b>Ghép đoạn văn</b> để tạo đoạn hoàn chỉnh. Bạn có thể chỉnh sửa trực tiếp ở đây.</div>
+      <textarea id="result" placeholder="Đoạn văn sẽ hiển thị tại đây sau khi ghép."></textarea>
+    </div>
+
+    <div class="footer">Ứng dụng hỗ trợ viết đoạn văn · Không cần Internet · © Nhóm dự án</div>
+  </div>
+
+<script>
+  // ===== Tabs =====
+  const tabs = document.querySelectorAll('.tab');
+  const sections = document.querySelectorAll('.section');
+  const resultArea = document.getElementById('result');
+  function hideAllSections(){ sections.forEach(s=>s.classList.remove('active')); }
+  function deactivateTabs(){ tabs.forEach(t=>t.classList.remove('active')); }
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      deactivateTabs(); tab.classList.add('active');
+      hideAllSections();
+      document.getElementById(tab.getAttribute('data-target')).classList.add('active');
+      resultArea.value=''; updateCounts('');
+    });
+  });
+  tabs[0].click(); // mở sẵn tab đầu
+
+  // ===== Refs =====
+  const joinBtn = document.getElementById('joinBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+  const downloadDocBtn = document.getElementById('downloadDocBtn');
+  const printBtn = document.getElementById('printBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  const wordCountSpan = document.getElementById('wordCount');
+  const sentenceCountSpan = document.getElementById('sentenceCount');
+  const barWords = document.getElementById('barWords');
+  const barSent  = document.getElementById('barSent');
+  const statusWords = document.getElementById('statusWords');
+  const statusSent  = document.getElementById('statusSent');
+
+  const targetSent = document.getElementById('targetSent');
+  const targetWords = document.getElementById('targetWords');
+  const autoDot = document.getElementById('autoDot');
+  const skipEmpty = document.getElementById('skipEmpty');
+
+  // ===== Helpers =====
+  function normalizeSpaces(text){
+    if(!text) return "";
+    text = text.replace(/\s+/g, " ");
+    text = text.replace(/\s+([.,;:!?…])/g, "$1");
+    text = text.replace(/([.,;:!?…])(?!\s|$)/g, "$1 ");
+    text = text.replace(/\s+([)\]}”’])/g, "$1");
+    text = text.replace(/([(\[{“‘])\s+/g, "$1");
+    return text.trim();
+  }
+  function ensureFinalPunct(text){ if(!text) return ""; if(!/[.!?…]$/.test(text)) text += "."; return text; }
+  function capitalizeFirst(text){ if(!text) return ""; return text.charAt(0).toLocaleUpperCase('vi') + text.slice(1); }
+  function splitSentences(text){ return text.trim().split(/[.!?]+/).filter(s=>s.trim().length>0); }
+  function updateCounts(text){
+    const trimmed = (text||'').trim();
+    const words = trimmed? trimmed.split(/\s+/).length : 0;
+    const sents = trimmed? splitSentences(trimmed).length : 0;
+    wordCountSpan.textContent = words;
+    sentenceCountSpan.textContent = sents;
+    const tW = Math.max(1, parseInt(targetWords.value||0));
+    const tS = Math.max(1, parseInt(targetSent.value||0));
+    const pW = Math.min(100, Math.round(100*words/tW));
+    const pS = Math.min(100, Math.round(100*sents/tS));
+    barWords.style.width = pW + '%';
+    barSent .style.width = pS + '%';
+    function setStatus(el, cur, tgt, label){
+      el.classList.remove('low','high');
+      if(cur < tgt) { el.classList.add('low'); el.textContent = label + 'chưa đạt'; }
+      else if(cur > tgt*1.5) { el.classList.add('high'); el.textContent = label + 'vượt quá'; }
+      else { el.textContent = label + 'đạt mục tiêu'; }
+    }
+    setStatus(statusWords, words, tW, 'Từ: ');
+    setStatus(statusSent,  sents, tS, 'Câu: ');
+  }
+
+  // ===== Join paragraph =====
+  function collectActiveInputs(){
+    const active = document.querySelector('.section.active');
+    if(!active){ alert('Bạn hãy chọn kiểu đoạn văn trước.'); return null; }
+    return {
+      inputs: active.querySelectorAll('.input-field'),
+      connectors: active.querySelectorAll('.connector')
+    };
+  }
+  joinBtn.addEventListener('click', ()=>{
+    const ctx = collectActiveInputs(); if(!ctx) return;
+    const parts = [];
+    ctx.inputs.forEach((input, idx)=>{
+      let text = (input.value || "").trim();
+      if(!text && skipEmpty.checked) return;
+      text = normalizeSpaces(text);
+      if(text && autoDot.checked) text = ensureFinalPunct(text);
+      text = capitalizeFirst(text);
+      const conn = ctx.connectors[idx] ? (ctx.connectors[idx].value || "").trim() : "";
+      if(conn){ text = normalizeSpaces(conn + " " + text); }
+      if(text) parts.push(text);
+    });
+    const paragraph = normalizeSpaces(parts.join(" "));
+    resultArea.value = paragraph;
+    updateCounts(paragraph);
+    resultArea.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  // ===== Clipboard / Print / Clear =====
+  copyBtn.addEventListener('click', ()=>{
+    if(!resultArea.value.trim()){ alert('Chưa có đoạn văn để sao chép.'); return; }
+    resultArea.select(); document.execCommand('copy'); alert('Đã sao chép đoạn văn.');
+  });
+  printBtn.addEventListener('click', ()=>{
+    if(!resultArea.value.trim()){ alert('Chưa có đoạn văn để in.'); return; }
+    window.print();
+  });
+  clearBtn.addEventListener('click', ()=>{
+    if(!confirm('Xoá toàn bộ nội dung đã nhập?')) return;
+    document.querySelectorAll('.input-field').forEach(t=>t.value='');
+    document.querySelectorAll('.connector').forEach(s=>s.value='');
+    resultArea.value=''; updateCounts('');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  resultArea.addEventListener('input', ()=> updateCounts(resultArea.value));
+  targetWords.addEventListener('input', ()=> updateCounts(resultArea.value));
+  targetSent .addEventListener('input', ()=> updateCounts(resultArea.value));
+
+  // ===== Filename (tự động, không tuỳ chỉnh) =====
+  function slugVN(s){
+    if(!s) return "";
+    s = s.normalize('NFD').replace(/[\u0300-\u036f]/g,''); // bỏ dấu
+    s = s.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_');
+    return s;
+  }
+  function yyyymmdd(d=new Date()){
+    const y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2), day=('0'+d.getDate()).slice(-2);
+    return `${y}${m}${day}`;
+  }
+  function makeAutoName(ext){
+    const name = slugVN(document.getElementById('studentName').value||'HS');
+    const lop  = slugVN(document.getElementById('studentClass').value||'Lop');
+    const topic= slugVN(document.getElementById('topic').value||'De_bai').slice(0,60);
+    const date = yyyymmdd();
+    return `${name||'HS'}_${lop||'Lop'}_${topic||'De_bai'}_${date}.${ext}`;
+  }
+
+  // ===== Download TXT =====
+  downloadTxtBtn.addEventListener('click', ()=>{
+    const text = resultArea.value.trim();
+    if(!text){ alert('Chưa có đoạn văn để tải.'); return; }
+    const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = makeAutoName('txt');
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // ===== Download DOC (HTML-in-DOC) =====
+  downloadDocBtn.addEventListener('click', ()=>{
+    const text = resultArea.value.trim();
+    if(!text){ alert('Chưa có đoạn văn để tải.'); return; }
+    const student = (document.getElementById('studentName').value||'').trim();
+    const lop = (document.getElementById('studentClass').value||'').trim();
+    const topic = (document.getElementById('topic').value||'').trim();
+    const today = yyyymmdd();
+    const htmlDoc = `<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+body{font-family:"Times New Roman",serif; font-size:12pt; line-height:1.5; color:#111;}
+h1{font-size:16pt; text-align:center; margin:0 0 8pt}
+.meta{font-size:11pt; color:#333; margin-bottom:10pt}
+.meta b{display:inline-block; min-width:80px}
+hr{border:0;border-top:1px solid #999; margin:10pt 0}
+p{margin:0 0 10pt}
+</style></head><body>
+<h1>ĐOẠN VĂN HOÀN CHỈNH</h1>
+<div class="meta">
+  <div><b>Họ tên:</b> ${student||'-'}</div>
+  <div><b>Lớp:</b> ${lop||'-'}</div>
+  <div><b>Đề bài:</b> ${topic||'-'}</div>
+  <div><b>Ngày:</b> ${today}</div>
+</div>
+<hr/>
+<p>${text.replace(/\n/g,'<br>')}</p>
+</body></html>`;
+    const blob = new Blob(['\ufeff', htmlDoc], {type: 'application/msword;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = makeAutoName('doc');
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // ===== Init =====
+  updateCounts('');
+</script>
+</body>
+</html>
